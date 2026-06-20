@@ -9,6 +9,7 @@ mixqr(
   data,
   tau = 0.5,
   m = 2L,
+  family = c("quantile", "expectile", "mquantile"),
   engine = "ald",
   error_density = c("unequal", "equal"),
   init = c("ald", "kmeans", "random", "manual"),
@@ -17,7 +18,8 @@ mixqr(
   weights = NULL,
   manual_init = NULL,
   variance = c("none", "sparsity", "stochEM"),
-  vcontrol = mixqr_vcontrol()
+  vcontrol = mixqr_vcontrol(),
+  ...
 )
 }
 \arguments{
@@ -29,8 +31,14 @@ mixqr(
 
 \item{m}{Number of mixture components (>= 1). Default \code{2}.}
 
+\item{family}{Component-loss family: \code{"quantile"} (default; check loss, the
+Wu & Yao model), \code{"expectile"} (asymmetric least squares, Newey & Powell
+1987 -- a smooth, crossing-free location device), or \code{"mquantile"}
+(asymmetric Huber, Breckling & Chambers 1988 -- a robust expectile/quantile
+blend). A non-quantile family selects the matching engine.}
+
 \item{engine}{\code{"ald"} (default) or \code{"kdEM"}, or the name of a custom engine
-registered via \code{\link[=register_mixqr_engine]{register_mixqr_engine()}}.}
+registered via \code{\link[=register_mixqr_engine]{register_mixqr_engine()}} (e.g. \code{"expectile"}, \code{"mquantile"}).}
 
 \item{error_density}{For \code{"kdEM"}: \code{"unequal"} (per-component densities,
 eq. 2.5) or \code{"equal"} (pooled density, eq. 2.8).}
@@ -51,6 +59,8 @@ is multimodal). Default \code{20}.}
 (eq. 3.3) or \code{"stochEM"} (Algorithm 3.1 multiple imputation).}
 
 \item{vcontrol}{A \code{\link[=mixqr_vcontrol]{mixqr_vcontrol()}} list for \code{variance = "stochEM"}.}
+
+\item{...}{Reserved for engine extensions; currently unused.}
 }
 \value{
 An object of class \code{"mixqr"}.

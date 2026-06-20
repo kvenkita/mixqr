@@ -12,8 +12,13 @@
 #' @param data A data frame.
 #' @param tau Quantile level in (0, 1). Default `0.5`.
 #' @param m Number of mixture components (>= 1). Default `2`.
+#' @param family Component-loss family: `"quantile"` (default; check loss, the
+#'   Wu & Yao model), `"expectile"` (asymmetric least squares, Newey & Powell
+#'   1987 -- a smooth, crossing-free location device), or `"mquantile"`
+#'   (asymmetric Huber, Breckling & Chambers 1988 -- a robust expectile/quantile
+#'   blend). A non-quantile family selects the matching engine.
 #' @param engine `"ald"` (default) or `"kdEM"`, or the name of a custom engine
-#'   registered via [register_mixqr_engine()].
+#'   registered via [register_mixqr_engine()] (e.g. `"expectile"`, `"mquantile"`).
 #' @param error_density For `"kdEM"`: `"unequal"` (per-component densities,
 #'   eq. 2.5) or `"equal"` (pooled density, eq. 2.8).
 #' @param init Initialisation strategy: `"ald"` (default; ALD pre-fit seeds the
@@ -26,6 +31,7 @@
 #' @param variance Standard-error method: `"none"` (default), `"sparsity"`
 #'   (eq. 3.3) or `"stochEM"` (Algorithm 3.1 multiple imputation).
 #' @param vcontrol A [mixqr_vcontrol()] list for `variance = "stochEM"`.
+#' @param ... Reserved for engine extensions; currently unused.
 #'
 #' @return An object of class `"mixqr"`.
 #'
@@ -57,14 +63,19 @@
 #'
 #' @export
 mixqr <- function(formula, data, tau = 0.5, m = 2L,
+                  family = c("quantile", "expectile", "mquantile"),
                   engine = "ald", error_density = c("unequal", "equal"),
                   init = c("ald", "kmeans", "random", "manual"),
                   nstart = 20L, control = mixqr_control(), weights = NULL,
                   manual_init = NULL,
                   variance = c("none", "sparsity", "stochEM"),
-                  vcontrol = mixqr_vcontrol()) {
+                  vcontrol = mixqr_vcontrol(), ...) {
   cl <- match.call()
+  family <- match.arg(family)
   engine <- engine[1]
+  ## A non-quantile family selects the corresponding component-loss engine
+  ## (O6: expectile / M-quantile via the engine registry).
+  if (family != "quantile" && identical(engine, "ald")) engine <- family
   error_density <- match.arg(error_density)
   init <- match.arg(init)
   variance <- match.arg(variance)
@@ -155,7 +166,11 @@ mixqr <- function(formula, data, tau = 0.5, m = 2L,
   bic <- if (is.finite(ll)) -2 * ll + log(n) * npar else NA_real_
 
   f0 <- vapply(state$density, function(d) d$f0, numeric(1))
-  scale_j <- if (engine == "ald")
+  ## Component scale: reported for any parametric working density that carries a
+  ## finite sigma (ALD, expectile, M-quantile); NULL for the nonparametric KDE.
+  has_sigma <- !is.null(state$density[[1]]$sigma) &&
+    is.finite(state$density[[1]]$sigma)
+  scale_j <- if (has_sigma)
     vapply(state$density, function(d) d$sigma, numeric(1)) else NULL
 
   ## Constraint integrity (kdEM): flag components whose tau-quantile = 0 could
@@ -173,7 +188,8 @@ mixqr <- function(formula, data, tau = 0.5, m = 2L,
 
   out <- structure(list(
     call = cl, formula = formula, terms = mfr$terms,
-    tau = tau, m = m, engine = engine, error_density = error_density,
+    tau = tau, m = m, family = family, engine = engine,
+    error_density = error_density,
     pi = state$pi,
     beta = state$beta,
     scale = scale_j,
