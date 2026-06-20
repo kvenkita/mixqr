@@ -19,6 +19,8 @@ navbar:
     articles:
       text: Articles
       menu:
+      - text: Extensions (expectiles, selection, non-crossing)
+        href: articles/mixqr-extensions.html
       - text: Validation & diagnostics
         href: articles/mixqr-validation.html
 
@@ -31,7 +33,9 @@ home:
 
 reference:
 - title: Model fitting
-  desc: The main entry point and its control settings.
+  desc: >
+    The main entry point and its control settings. `mixqr()` also hosts the
+    expectile and M-quantile component-loss families via its `family =` argument.
   contents:
   - mixqr
   - mixqr_control
@@ -39,6 +43,19 @@ reference:
 - title: Model selection
   contents:
   - mixqr_select
+- title: Variable selection
+  desc: Component-specific penalized selection of covariates.
+  contents:
+  - mixqr_pen
+  - selectedVars
+- title: Non-crossing / multi-quantile
+  desc: Joint estimation at several quantile levels with shared classification
+    and guaranteed non-crossing.
+  contents:
+  - mixqr_nc
+  - predict.mixqr_multitau
+  - plot.mixqr_multitau
+  - sim_mixqr_cross
 - title: Estimates, inference, and prediction
   desc: Extract coefficients, standard errors, intervals, and predictions.
   contents:

@@ -11,3 +11,4 @@
 ^tests/testthat/_problems$
 ^_rev$
 ^_probe$
+^vignettes/articles$

@@ -3,12 +3,12 @@
 \name{coupled_estep}
 \alias{coupled_estep}
 \title{Coupled (cross-tau pooled) E-step -> single shared n x m posterior.
-p_ij proportional to pi_j * prod_l f_jl(e_ijl)^{w_l}.}
+p_ij proportional to pi_j times prod_l f_jl(e_ijl) raised to the weight w_l.}
 \usage{
 coupled_estep(X, y, beta_arr, pi, sigma_mat, tau, wL)
 }
 \description{
 Coupled (cross-tau pooled) E-step -> single shared n x m posterior.
-p_ij proportional to pi_j * prod_l f_jl(e_ijl)^{w_l}.
+p_ij proportional to pi_j times prod_l f_jl(e_ijl) raised to the weight w_l.
 }
 \keyword{internal}

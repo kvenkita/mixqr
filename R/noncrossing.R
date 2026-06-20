@@ -22,7 +22,7 @@ crossing_count <- function(X, beta_arr) {
 }
 
 #' Coupled (cross-tau pooled) E-step -> single shared n x m posterior.
-#' p_ij proportional to pi_j * prod_l f_jl(e_ijl)^{w_l}.
+#' p_ij proportional to pi_j times prod_l f_jl(e_ijl) raised to the weight w_l.
 #' @keywords internal
 coupled_estep <- function(X, y, beta_arr, pi, sigma_mat, tau, wL) {
   n <- nrow(X); m <- length(pi); L <- length(tau)
@@ -290,12 +290,12 @@ plot.mixqr_multitau <- function(x, ...) {
 #' @export
 sim_mixqr_cross <- function(n = 160, seed = NULL) {
   if (!is.null(seed)) set.seed(seed)
-  z <- rbinom(n, 1, 0.5)
-  x <- runif(n, -2, 2)
+  z <- stats::rbinom(n, 1, 0.5)
+  x <- stats::runif(n, -2, 2)
   ## component 1: steep positive slope, light errors (well-behaved)
   ## component 2: near-flat slope, strong heteroscedasticity -> per-tau crossing
-  y1 <- 1 + 1.6 * x + rnorm(n, 0, 0.5)
-  y2 <- -1 + 0.2 * x + (0.12 + 1.5 * (x + 2)) * rnorm(n)
+  y1 <- 1 + 1.6 * x + stats::rnorm(n, 0, 0.5)
+  y2 <- -1 + 0.2 * x + (0.12 + 1.5 * (x + 2)) * stats::rnorm(n)
   y <- ifelse(z == 0, y1, y2)
   data.frame(y = y, x = x, z = z)
 }
