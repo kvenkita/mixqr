@@ -11,7 +11,8 @@ penalized_engine_ctor(
   penalty,
   lambda,
   a = 3.7,
-  penalty_factor = NULL
+  penalty_factor = NULL,
+  gamma = 1
 )
 }
 \description{

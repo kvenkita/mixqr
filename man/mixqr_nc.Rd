@@ -44,10 +44,12 @@ the two problems Wu & Yao (2016, sec.5) leave open: within-component crossing
 and cross-tau classification ambiguity.
 }
 \examples{
-set.seed(1)
-d <- sim_mixqr_cross(n = 200)
-fit <- mixqr_nc(y ~ x, data = d, m = 2, tau = c(0.1, 0.5, 0.9))
-fit$crossing      # raw crossings eliminated by rearrangement
+\donttest{
+d <- sim_mixqr_cross(n = 160, seed = 1)
+fit <- mixqr_nc(y ~ x, data = d, m = 2, tau = c(0.1, 0.25, 0.5, 0.75, 0.9))
+fit$crossing      # raw crossings -> 0 after rearrangement
+predict(fit)[1, , ]   # non-crossing quantiles for observation 1
+}
 }
 \references{
 Wu, Q. and Yao, W. (2016). Mixtures of quantile regressions. CSDA

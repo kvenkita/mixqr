@@ -222,6 +222,16 @@ mixqr <- function(formula, data, tau = 0.5, m = 2L,
   ), class = "mixqr")
 
   ## ---- variance ----
+  ## The sparsity (eq.3.3) and stochastic-EM refits are derived for the check
+  ## loss; they would return WRONG standard errors for an expectile / M-quantile
+  ## (or other non-check-loss) engine. Refuse rather than silently mislead.
+  if (variance != "none" && !engine %in% c("ald", "kdEM")) {
+    warning(sprintf(paste0("variance = \"%s\" is only implemented for the ",
+                           "quantile (check-loss) families; standard errors are ",
+                           "not computed for engine \"%s\"."), variance, engine),
+            call. = FALSE)
+    variance <- "none"
+  }
   if (variance == "sparsity") {
     v <- vcov_sparsity(out, X, w)
     out$vcov <- v$vcov; out$se <- v$se

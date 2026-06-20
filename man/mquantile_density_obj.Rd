@@ -2,13 +2,17 @@
 % Please edit documentation in R/engine_mquantile.R
 \name{mquantile_density_obj}
 \alias{mquantile_density_obj}
-\title{Numerically-normed asymmetric-Huber working density factory for one component.
-Returns a list(eval, f0, sigma) given the residuals and responsibilities.}
+\title{Analytically-normed asymmetric-Huber working density factory for one component.
+The norming constant of exp(-w_tau(u) rho_H^k(u) / sigma) is computed in closed
+form (an asymmetric half-Gaussian core on the interval from -k to k plus exact
+exponential tails), which is exact for any tau and faster than grid quadrature.}
 \usage{
 mquantile_density_obj(ej, pj, tau, cc)
 }
 \description{
-Numerically-normed asymmetric-Huber working density factory for one component.
-Returns a list(eval, f0, sigma) given the residuals and responsibilities.
+Analytically-normed asymmetric-Huber working density factory for one component.
+The norming constant of exp(-w_tau(u) rho_H^k(u) / sigma) is computed in closed
+form (an asymmetric half-Gaussian core on the interval from -k to k plus exact
+exponential tails), which is exact for any tau and faster than grid quadrature.
 }
 \keyword{internal}

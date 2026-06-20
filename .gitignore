@@ -16,3 +16,5 @@ inst/doc/
 .DS_Store
 # debugging test fragments (not part of the package)
 tests/testthat/_problems/
+_rev/
+_probe/

@@ -9,3 +9,5 @@
 ^\.github$
 ^\.gitignore$
 ^tests/testthat/_problems$
+^_rev$
+^_probe$

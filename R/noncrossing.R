@@ -67,10 +67,12 @@ coupled_estep <- function(X, y, beta_arr, pi, sigma_mat, tau, wL) {
 #'   93, 162--176. Chernozhukov, V., Fernandez-Val, I. and Galichon, A. (2010).
 #'   Quantile and probability curves without crossing. Econometrica 78, 1093--1125.
 #' @examples
-#' set.seed(1)
-#' d <- sim_mixqr_cross(n = 200)
-#' fit <- mixqr_nc(y ~ x, data = d, m = 2, tau = c(0.1, 0.5, 0.9))
-#' fit$crossing      # raw crossings eliminated by rearrangement
+#' \donttest{
+#' d <- sim_mixqr_cross(n = 160, seed = 1)
+#' fit <- mixqr_nc(y ~ x, data = d, m = 2, tau = c(0.1, 0.25, 0.5, 0.75, 0.9))
+#' fit$crossing      # raw crossings -> 0 after rearrangement
+#' predict(fit)[1, , ]   # non-crossing quantiles for observation 1
+#' }
 #' @export
 mixqr_nc <- function(formula, data, m = 2L, tau = c(0.25, 0.5, 0.75),
                      noncrossing = c("rearrange", "none"),
@@ -137,17 +139,50 @@ mixqr_nc <- function(formula, data, m = 2L, tau = c(0.25, 0.5, 0.75),
   raw_cross <- crossing_count(X, beta_arr)
   cls <- if (m == 1L) rep(1L, n) else max.col(p, ties.method = "first")
 
+  ## Crossings remaining AFTER the non-crossing strategy, MEASURED (not assumed)
+  ## on the training design, so the diagnostic is honest.
+  after_cross <- if (noncrossing == "rearrange") {
+    tot <- 0L
+    for (j in seq_len(m)) {
+      Q <- t(apply(X %*% beta_arr[, j, , drop = TRUE], 1, sort))
+      tot <- tot + sum(apply(Q, 1, function(r) sum(diff(r) < -1e-8)))
+    }
+    as.integer(tot)
+  } else raw_cross
+
+  ## Pooled mixture log-likelihood + parameter count, so logLik/AIC/BIC work.
+  mt_ll <- {
+    logp <- matrix(log(pmax(pi, 1e-12)), n, m, byrow = TRUE)
+    for (j in seq_len(m)) for (l in seq_len(L)) {
+      if (wL[l] <= 0) next
+      e <- as.numeric(y - X %*% beta_arr[, j, l])
+      logp[, j] <- logp[, j] + wL[l] *
+        log(pmax(ald_density(e, sigma_mat[j, l], tau[l]), .dens_floor))
+    }
+    mx <- apply(logp, 1, max); sum(mx + log(rowSums(exp(logp - mx))))
+  }
+  npar <- (m - 1L) + m * p1 * L + m * L
+  ## median-level fit per classification, for fitted()/residuals().
+  fit_med <- rowSums(X * t(beta_arr[, , l_mid])[cls, , drop = FALSE])
+  dens_med <- lapply(seq_len(m), function(j) {
+    s <- sigma_mat[j, l_mid]; tt <- tau[l_mid]
+    list(type = "ald", sigma = s, eval = function(t) ald_density(t, s, tt),
+         f0 = ald_density(0, s, tt))
+  })
+
   out <- structure(list(
     call = cl, formula = formula, terms = mfr$terms,
     tau = tau, m = m, family = "quantile", engine = "multitau",
     noncrossing = noncrossing, class_coupling = class_coupling,
     coefficients = beta_arr, beta = beta_arr[, , l_mid, drop = TRUE],
-    mix_prop = pi, pi = pi, scale = sigma_mat,
+    mix_prop = pi, pi = pi, scale = sigma_mat, density = dens_med,
+    f0 = vapply(dens_med, function(d) d$f0, numeric(1)),
     posterior = p, classification = cls,
+    fitted = fit_med, residuals = y - fit_med,
+    loglik = mt_ll, npar = npar,
+    aic = -2 * mt_ll + 2 * npar, bic = -2 * mt_ll + log(n) * npar,
     nobs = n, xnames = mfr$xnames, x = X, y = y, weights = mfr$weights,
-    crossing = list(raw = raw_cross,
-                    after = if (noncrossing == "rearrange") 0L else raw_cross,
-                    method = noncrossing),
+    crossing = list(raw = raw_cross, after = after_cross, method = noncrossing),
     iter = iter, converged = converged, control = control,
     diagnostics = list(overlap = overlap_diagnostic(p))
   ), class = c("mixqr_multitau", "mixqr"))
@@ -206,6 +241,36 @@ summary.mixqr_multitau <- function(object, ...) {
     print(round(object$coefficients[, j, , drop = TRUE], 4))
   }
   invisible(object)
+}
+
+#' @export
+logLik.mixqr_multitau <- function(object, ...) {
+  structure(object$loglik, df = object$npar, nobs = object$nobs,
+            class = "logLik")
+}
+
+#' Plot the non-crossing component quantile curves of a multi-tau fit
+#'
+#' Overlays, for each component, the (rearranged, non-crossing) fitted quantile
+#' curves at every `tau` against the first covariate.
+#' @param x A [mixqr_nc()] fit.
+#' @param ... Passed to [graphics::matplot()].
+#' @return `x`, invisibly.
+#' @export
+plot.mixqr_multitau <- function(x, ...) {
+  xv <- x$x[, 2]; ord <- order(xv)
+  P <- predict(x)                        # n x m x L (non-crossing)
+  cols <- seq_len(dim(P)[2])
+  yr <- range(P)
+  graphics::plot(xv, x$y, pch = 16, col = "grey70", ylim = yr,
+                 xlab = x$xnames[2], ylab = "y",
+                 main = "Non-crossing component quantile curves")
+  for (j in cols) {
+    graphics::matlines(xv[ord], P[ord, j, ], lty = 1, col = j + 1, ...)
+  }
+  graphics::legend("topleft", legend = paste("component", cols),
+                   col = cols + 1, lty = 1, bty = "n")
+  invisible(x)
 }
 
 #' Simulate a two-component mixture whose per-tau fits cross (for O4 validation)

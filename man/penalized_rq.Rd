@@ -14,7 +14,8 @@ penalized_rq(
   lambda,
   a = 3.7,
   penalty_factor = NULL,
-  beta_prev = NULL
+  beta_prev = NULL,
+  gamma = 1
 )
 }
 \description{

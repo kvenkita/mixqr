@@ -1,7 +1,7 @@
 Package: mixqr
 Type: Package
 Title: Finite Mixtures of Quantile Regressions
-Version: 0.1.1
+Version: 0.2.0
 Authors@R: person("Kailas", "Venkitasubramanian", email = "kailasv@gmail.com",
            role = c("aut", "cre", "cph"))
 Description: Frequentist estimation of finite mixtures of quantile regressions
@@ -13,6 +13,11 @@ Description: Frequentist estimation of finite mixtures of quantile regressions
     that yields a genuine likelihood and AIC/BIC. Provides sparsity and
     stochastic-EM multiple-imputation standard errors, multi-start estimation,
     component-count selection, prediction, and an extensible engine contract.
+    Also provides expectile and M-quantile component-loss families (Newey and
+    Powell 1987; Breckling and Chambers 1988), component-specific penalized
+    variable selection (SCAD / adaptive-LASSO, the quantile analogue of Khalili
+    and Chen 2007), and joint multi-quantile estimation with a shared latent
+    classification and non-crossing component curves.
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
@@ -24,6 +29,7 @@ Imports:
     utils
 Suggests:
     ggplot2,
+    rqPen,
     testthat (>= 3.0.0),
     knitr,
     rmarkdown

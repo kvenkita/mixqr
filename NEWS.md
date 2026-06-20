@@ -1,3 +1,26 @@
+# mixqr 0.2.0
+
+Three method extensions built on the core EM, each closing a documented gap in
+the mixture-of-quantile-regressions toolkit.
+
+* **Expectile and M-quantile component-loss families** (`family = "expectile"` /
+  `"mquantile"`). Asymmetric-least-squares (Newey & Powell 1987) and asymmetric-
+  Huber (Breckling & Chambers 1988) component losses, fitted by IRLS through new
+  registry engines. Expectile components are crossing-free in the asymmetry level
+  by construction; M-quantile dials between the quantile and the expectile.
+* **Component-specific penalized variable selection** (`mixqr_pen()`). A SCAD /
+  adaptive-LASSO / LASSO / MCP penalty on the weighted check-loss M-step (the
+  quantile analogue of Khalili & Chen 2007), with each component getting its own
+  sparse support, a mixture BIC path for tuning, and component pruning. The inner
+  solve reuses `rqPen`; `selectedVars()` reports the active set per component.
+* **Joint multi-quantile estimation with shared classification and non-crossing**
+  (`mixqr_nc()`). Fits a vector of quantile levels jointly with one latent
+  classification shared across all levels (a coupled E-step), closing the two
+  problems Wu & Yao (2016, sec. 5) leave open: cross-level classification
+  ambiguity and within-component crossing (repaired by monotone rearrangement,
+  Chernozhukov, Fernandez-Val & Galichon 2010). `sim_mixqr_cross()` provides a
+  crossing-exhibiting design for demonstrations.
+
 # mixqr 0.1.1
 
 First CRAN release.

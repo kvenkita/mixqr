@@ -20,19 +20,30 @@ mixqr_lambda_max <- function(X, y, tau) {
 #' Returns a length-(p+1) coefficient vector (intercept first, unpenalised).
 #' @keywords internal
 penalized_rq <- function(X, y, tau, w, penalty, lambda, a = 3.7,
-                         penalty_factor = NULL, beta_prev = NULL) {
+                         penalty_factor = NULL, beta_prev = NULL, gamma = 1) {
   Xs <- X[, -1, drop = FALSE]                # rqPen adds its own free intercept
   w <- pmax(w, 0)
-  if (sum(w > 0) < ncol(X) + 1L && !is.null(beta_prev)) return(beta_prev)
-  args <- list(x = Xs, y = y, tau = tau, penalty = penalty, lambda = lambda,
-               weights = w, alg = "br", a = a)
-  if (!is.null(penalty_factor)) args$penalty.factor <- penalty_factor
-  fit <- tryCatch(do.call(rqPen::rq.pen, args), error = function(e) NULL)
-  if (is.null(fit)) return(if (!is.null(beta_prev)) beta_prev else rep(0, ncol(X)))
-  cf <- tryCatch(as.numeric(stats::coef(fit)), error = function(e) NULL)
-  if (is.null(cf) || length(cf) != ncol(X) || any(!is.finite(cf))) {
-    return(if (!is.null(beta_prev)) beta_prev else rep(0, ncol(X)))
+  fallback <- if (!is.null(beta_prev)) beta_prev else rep(0, ncol(X))
+  if (sum(w > 0) < ncol(X) + 1L) return(fallback)
+  pen <- penalty; pf <- penalty_factor
+  if (penalty == "aLASSO") {
+    ## adaptive LASSO = LASSO with data-driven penalty factors from a
+    ## responsibility-WEIGHTED unpenalised pilot (rqPen's own aLASSO ignores the
+    ## weights when forming its ridge pilot and needs the >=2-lambda Huber path;
+    ## this route is weight-correct and works with the single-lambda alg="br").
+    bt <- tryCatch(weighted_rq(X, y, tau, w), error = function(e) NULL)
+    if (is.null(bt)) return(fallback)
+    aw <- 1 / (abs(bt[-1]) + 1e-6)^gamma
+    pf <- if (is.null(pf)) aw else pf * aw
+    pen <- "LASSO"
   }
+  args <- list(x = Xs, y = y, tau = tau, penalty = pen, lambda = lambda,
+               weights = w, alg = "br", a = a)
+  if (!is.null(pf)) args$penalty.factor <- pf
+  fit <- tryCatch(do.call(rqPen::rq.pen, args), error = function(e) NULL)
+  if (is.null(fit)) return(fallback)
+  cf <- tryCatch(as.numeric(stats::coef(fit)), error = function(e) NULL)
+  if (is.null(cf) || length(cf) != ncol(X) || any(!is.finite(cf))) return(fallback)
   cf
 }
 
@@ -40,13 +51,13 @@ penalized_rq <- function(X, y, tau, w, penalty, lambda, a = 3.7,
 #' @keywords internal
 mstep_beta_penalized <- function(p, X, y, tau, weights, beta_prev = NULL,
                                  penalty = "SCAD", lambda = 0.1, a = 3.7,
-                                 penalty_factor = NULL) {
+                                 penalty_factor = NULL, gamma = 1) {
   m <- ncol(p)
   beta <- matrix(0, nrow = ncol(X), ncol = m, dimnames = list(colnames(X), NULL))
   for (j in seq_len(m)) {
     bp <- if (!is.null(beta_prev)) beta_prev[, j] else NULL
     beta[, j] <- penalized_rq(X, y, tau, weights * p[, j], penalty, lambda, a,
-                              penalty_factor, beta_prev = bp)
+                              penalty_factor, beta_prev = bp, gamma = gamma)
   }
   beta
 }
@@ -54,12 +65,12 @@ mstep_beta_penalized <- function(p, X, y, tau, weights, beta_prev = NULL,
 #' Penalized engine at a fixed lambda (reuses ALD density, E-step, pi-update).
 #' @keywords internal
 penalized_engine_ctor <- function(tau, m, control, penalty, lambda,
-                                  a = 3.7, penalty_factor = NULL) {
+                                  a = 3.7, penalty_factor = NULL, gamma = 1) {
   base <- ald_engine_ctor(tau, m, control)
   base$name <- "penalized"
   base$mstep_beta <- function(p, X, y, tau, weights, beta_prev = NULL)
     mstep_beta_penalized(p, X, y, tau, weights, beta_prev, penalty, lambda, a,
-                         penalty_factor)
+                         penalty_factor, gamma)
   ## npar counts only NON-ZERO coefficients (selection reduces the dof).
   base$npar <- function(state) {
     nz <- sum(abs(state$beta) > 1e-8)
@@ -87,10 +98,10 @@ active_slopes <- function(beta, tol = 1e-8) {
 #' components whose mixing weight falls below `pi_min` are pruned.
 #'
 #' @param formula,data,tau,m,nstart,control,weights As in [mixqr()].
-#' @param penalty One of `"SCAD"` (default), `"aLASSO"`, `"LASSO"`, `"MCP"`. Note
-#'   that for `"aLASSO"` rqPen forms its adaptive weights from an *unweighted*
-#'   ridge pilot, so the component responsibilities do not enter those weights;
-#'   `"SCAD"` (the default) has no such caveat and is recommended.
+#' @param penalty One of `"SCAD"` (default), `"aLASSO"`, `"LASSO"`, `"MCP"`.
+#'   `"aLASSO"` is implemented as a LASSO with data-driven penalty factors
+#'   `1 / |b_pilot|^gamma` from a responsibility-weighted unpenalised pilot.
+#' @param alasso_gamma Adaptive-LASSO weight exponent (default `1`).
 #' @param lambda Optional fixed penalty (skips selection). If `NULL`, a path of
 #'   `nlambda` values is built and tuned by BIC.
 #' @param nlambda Path length when `lambda` is `NULL`. Default `40`.
@@ -106,6 +117,7 @@ active_slopes <- function(beta, tol = 1e-8) {
 #'   mixture of regression models. \emph{JASA} 102, 1025--1038.
 #'   Sherwood, B., Li, S. and Maidman, A. (2025). rqPen. \emph{R Journal}.
 #' @examples
+#' \donttest{
 #' set.seed(1)
 #' n <- 250; p <- 8; x <- matrix(rnorm(n * p), n)
 #' colnames(x) <- paste0("x", 1:p)
@@ -114,10 +126,11 @@ active_slopes <- function(beta, tol = 1e-8) {
 #' d <- data.frame(y = y, x)
 #' fit <- mixqr_pen(y ~ ., data = d, tau = 0.5, m = 2, penalty = "SCAD")
 #' selectedVars(fit)
+#' }
 #' @export
 mixqr_pen <- function(formula, data, tau = 0.5, m = 2L,
                       penalty = c("SCAD", "aLASSO", "LASSO", "MCP"),
-                      lambda = NULL, nlambda = 40L, a = 3.7,
+                      lambda = NULL, nlambda = 40L, a = 3.7, alasso_gamma = 1,
                       penalty_factor = NULL, pi_min = 0.02,
                       nstart = 10L, control = mixqr_control(), weights = NULL) {
   if (!requireNamespace("rqPen", quietly = TRUE))
@@ -143,7 +156,8 @@ mixqr_pen <- function(formula, data, tau = 0.5, m = 2L,
   }
 
   fit_at_lambda <- function(lam) {
-    eng <- penalized_engine_ctor(tau, m, control, penalty, lam, a, penalty_factor)
+    eng <- penalized_engine_ctor(tau, m, control, penalty, lam, a,
+                                 penalty_factor, alasso_gamma)
     f <- tryCatch(mixqr_em(eng, X, y, tau, m, p0, "unequal", w, control),
                   error = function(e) NULL)
     if (is.null(f)) return(NULL)

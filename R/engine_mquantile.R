@@ -49,27 +49,38 @@ mstep_beta_mquantile <- function(p, X, y, tau, weights, beta_prev = NULL,
   beta
 }
 
-#' Numerically-normed asymmetric-Huber working density factory for one component.
-#' Returns a list(eval, f0, sigma) given the residuals and responsibilities.
+#' Analytically-normed asymmetric-Huber working density factory for one component.
+#' The norming constant of exp(-w_tau(u) rho_H^k(u) / sigma) is computed in closed
+#' form (an asymmetric half-Gaussian core on the interval from -k to k plus exact
+#' exponential tails), which is exact for any tau and faster than grid quadrature.
 #' @keywords internal
 mquantile_density_obj <- function(ej, pj, tau, cc) {
   den <- sum(pj); num <- sum(pj * ej^2)
   sigma <- max(if (den > 0) sqrt(num / den) else 1, 1e-8)
   k <- cc * sigma
+  ## Gaussian core kernels exp(-w u^2 / (2 sigma)) have sd sr/sl; tails decay
+  ## exponentially at rate w*k/sigma. Both pieces integrate in closed form.
+  sr <- sqrt(sigma / tau); sl <- sqrt(sigma / (1 - tau))
+  core_r <- sr * sqrt(2 * pi) * (stats::pnorm(k / sr) - 0.5)
+  core_l <- sl * sqrt(2 * pi) * (stats::pnorm(k / sl) - 0.5)
+  tail_r <- (sigma / (tau * k)) * exp(-tau * k^2 / (2 * sigma))
+  tail_l <- (sigma / ((1 - tau) * k)) * exp(-(1 - tau) * k^2 / (2 * sigma))
+  Z <- core_r + core_l + tail_r + tail_l
   kern <- function(u) {
     aw <- ifelse(u > 0, tau, 1 - tau)
     exp(-aw * huber_rho(u, k) / sigma)
   }
-  gg <- seq(-25 * sigma, 25 * sigma, length.out = 4001)
-  Z <- sum(kern(gg)) * (gg[2] - gg[1])
   list(type = "mquantile", sigma = sigma, h = NA_real_,
-       eval = function(t) kern(t) / Z, f0 = kern(0) / Z)
+       eval = function(t) kern(t) / Z, f0 = 1 / Z)
 }
 
 #' Construct the M-quantile engine. `control$mq_c` sets the cutoff (default 1.345).
 #' @keywords internal
 mquantile_engine_ctor <- function(tau, m, control = mixqr_control()) {
   cc <- if (!is.null(control$mq_c)) control$mq_c else 1.345
+  if (!is.numeric(cc) || length(cc) != 1L || cc <= 0)
+    stop("`control$mq_c` (M-quantile Huber cutoff) must be a positive scalar.",
+         call. = FALSE)
   list(
     name = "mquantile",
     estep = estep_from_density,

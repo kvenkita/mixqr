@@ -13,6 +13,7 @@ mixqr_pen(
   lambda = NULL,
   nlambda = 40L,
   a = 3.7,
+  alasso_gamma = 1,
   penalty_factor = NULL,
   pi_min = 0.02,
   nstart = 10L,
@@ -23,10 +24,9 @@ mixqr_pen(
 \arguments{
 \item{formula, data, tau, m, nstart, control, weights}{As in \code{\link[=mixqr]{mixqr()}}.}
 
-\item{penalty}{One of \code{"SCAD"} (default), \code{"aLASSO"}, \code{"LASSO"}, \code{"MCP"}. Note
-that for \code{"aLASSO"} rqPen forms its adaptive weights from an \emph{unweighted}
-ridge pilot, so the component responsibilities do not enter those weights;
-\code{"SCAD"} (the default) has no such caveat and is recommended.}
+\item{penalty}{One of \code{"SCAD"} (default), \code{"aLASSO"}, \code{"LASSO"}, \code{"MCP"}.
+\code{"aLASSO"} is implemented as a LASSO with data-driven penalty factors
+\verb{1 / |b_pilot|^gamma} from a responsibility-weighted unpenalised pilot.}
 
 \item{lambda}{Optional fixed penalty (skips selection). If \code{NULL}, a path of
 \code{nlambda} values is built and tuned by BIC.}
@@ -34,6 +34,8 @@ ridge pilot, so the component responsibilities do not enter those weights;
 \item{nlambda}{Path length when \code{lambda} is \code{NULL}. Default \code{40}.}
 
 \item{a}{SCAD/MCP concavity. Default \code{3.7}.}
+
+\item{alasso_gamma}{Adaptive-LASSO weight exponent (default \code{1}).}
 
 \item{penalty_factor}{Optional length-\code{p} per-slope multipliers (\code{0} never
 penalises a covariate). \code{NULL} penalises all slopes equally.}
@@ -53,6 +55,7 @@ the penalty strength \code{lambda} is selected by a mixture BIC over a path, and
 components whose mixing weight falls below \code{pi_min} are pruned.
 }
 \examples{
+\donttest{
 set.seed(1)
 n <- 250; p <- 8; x <- matrix(rnorm(n * p), n)
 colnames(x) <- paste0("x", 1:p)
@@ -61,6 +64,7 @@ y <- ifelse(z == 0, 1 + 2 * x[, 1], -1 + 2 * x[, 2]) + rnorm(n)
 d <- data.frame(y = y, x)
 fit <- mixqr_pen(y ~ ., data = d, tau = 0.5, m = 2, penalty = "SCAD")
 selectedVars(fit)
+}
 }
 \references{
 Khalili, A. and Chen, J. (2007). Variable selection in finite

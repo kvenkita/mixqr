@@ -14,7 +14,8 @@ mstep_beta_penalized(
   penalty = "SCAD",
   lambda = 0.1,
   a = 3.7,
-  penalty_factor = NULL
+  penalty_factor = NULL,
+  gamma = 1
 )
 }
 \description{
