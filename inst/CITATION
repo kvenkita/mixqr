@@ -1,0 +1,23 @@
+citHeader("To cite the mixqr package in publications, use:")
+
+bibentry(
+  bibtype  = "Manual",
+  title    = "{mixqr}: Finite Mixtures of Quantile Regressions",
+  author   = person("Kailas", "Venkitasubramanian"),
+  year     = "2026",
+  note     = "R package version 0.1.0.9000",
+  url      = "https://github.com/kvenkita/mixqr",
+  textVersion = paste(
+    "Kailas Venkitasubramanian (2026).",
+    "mixqr: Finite Mixtures of Quantile Regressions.",
+    "R package version 0.1.0.9000.",
+    "https://github.com/kvenkita/mixqr"
+  )
+)
+
+citFooter(
+  "The methodology builds on the mixture-of-quantile-regressions estimator of ",
+  "Wu & Yao (2016) and the check-loss / asymmetric Laplace quantile-regression ",
+  "framework (Koenker & Bassett 1978; Yu & Moyeed 2001); please cite those ",
+  "works where appropriate."
+)

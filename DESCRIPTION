@@ -1,0 +1,36 @@
+Package: mixqr
+Type: Package
+Title: Finite Mixtures of Quantile Regressions
+Version: 0.1.1
+Authors@R: person("Kailas", "Venkitasubramanian", email = "kailasv@gmail.com",
+           role = c("aut", "cre", "cph"))
+Description: Frequentist estimation of finite mixtures of quantile regressions
+    (clusterwise / mixture-of-experts quantile regression) at a fixed quantile
+    level. Implements the kernel-density EM algorithm of Wu and Yao (2016)
+    <doi:10.1016/j.csda.2014.04.014> with nonparametric component error densities
+    constrained to have their tau-th quantile equal to zero (Hall and Presnell
+    1999 device), together with a fast parametric asymmetric-Laplace mixture EM
+    that yields a genuine likelihood and AIC/BIC. Provides sparsity and
+    stochastic-EM multiple-imputation standard errors, multi-start estimation,
+    component-count selection, prediction, and an extensible engine contract.
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 4.1)
+Imports:
+    quantreg,
+    stats,
+    graphics,
+    utils
+Suggests:
+    ggplot2,
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+RoxygenNote: 7.3.3
+Roxygen: list(markdown = TRUE)
+Config/testthat/edition: 3
+Config/Needs/website: pkgdown
+VignetteBuilder: knitr
+URL: https://github.com/kvenkita/mixqr, https://kvenkita.github.io/mixqr/
+BugReports: https://github.com/kvenkita/mixqr/issues

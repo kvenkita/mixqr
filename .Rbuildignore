@@ -1,0 +1,11 @@
+^docs$
+^_pkgdown\.yml$
+^\.git$
+^reviews$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.github$
+^\.gitignore$
+^tests/testthat/_problems$

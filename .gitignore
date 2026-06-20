@@ -1,0 +1,18 @@
+# R build artifacts
+*.Rcheck/
+*.tar.gz
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+# pkgdown site is deployed to the gh-pages branch, not tracked on main
+/docs/
+# generated reference manual (rebuilt with R CMD Rd2pdf)
+*-reference-manual.pdf
+# vignette / knitr build artifacts
+inst/doc/
+*_cache/
+*_files/
+.DS_Store
+# debugging test fragments (not part of the package)
+tests/testthat/_problems/

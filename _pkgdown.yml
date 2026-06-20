@@ -1,0 +1,70 @@
+url: https://kvenkita.github.io/mixqr/
+
+template:
+  bootstrap: 5
+  bslib:
+    primary: "#1b6ca8"
+    base_font: {google: "Source Sans Pro"}
+    heading_font: {google: "Source Sans Pro"}
+    code_font: {google: "JetBrains Mono"}
+
+navbar:
+  structure:
+    left:  [intro, tutorial, articles, reference, news]
+    right: [search, github]
+  components:
+    tutorial:
+      text: Tutorial
+      href: articles/mixqr-tutorial.html
+    articles:
+      text: Articles
+      menu:
+      - text: Validation & diagnostics
+        href: articles/mixqr-validation.html
+
+home:
+  title: Finite Mixtures of Quantile Regressions
+  description: >
+    Discover hidden subgroups in your data and estimate a separate quantile
+    regression in each, in R. A frequentist, likelihood-and-EM implementation of
+    mixtures of quantile regressions with calibrated, near-nominal standard errors.
+
+reference:
+- title: Model fitting
+  desc: The main entry point and its control settings.
+  contents:
+  - mixqr
+  - mixqr_control
+  - mixqr_vcontrol
+- title: Model selection
+  contents:
+  - mixqr_select
+- title: Estimates, inference, and prediction
+  desc: Extract coefficients, standard errors, intervals, and predictions.
+  contents:
+  - summary.mixqr
+  - coef.mixqr
+  - confint.mixqr
+  - vcov.mixqr
+  - predict.mixqr
+  - fitted.mixqr
+  - logLik.mixqr
+  - plot.mixqr
+- title: Simulation and data
+  desc: Reproducible designs and the bundled example dataset.
+  contents:
+  - sim_mixqr2
+  - sim_mixqr3
+  - engine
+- title: Extending mixqr
+  desc: The engine contract and reusable building blocks for custom EM engines
+    and companion packages (QMM sub-projects 03-06).
+  contents:
+  - register_mixqr_engine
+  - get_mixqr_engine
+  - list_mixqr_engines
+  - weighted_rq
+  - constrained_kde
+- title: Package
+  contents:
+  - mixqr-package
