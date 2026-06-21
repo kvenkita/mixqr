@@ -5,12 +5,12 @@ bibentry(
   title    = "{mixqr}: Finite Mixtures of Quantile Regressions",
   author   = person("Kailas", "Venkitasubramanian"),
   year     = "2026",
-  note     = "R package version 0.1.0.9000",
+  note     = "R package version 0.2.0",
   url      = "https://github.com/kvenkita/mixqr",
   textVersion = paste(
     "Kailas Venkitasubramanian (2026).",
     "mixqr: Finite Mixtures of Quantile Regressions.",
-    "R package version 0.1.0.9000.",
+    "R package version 0.2.0.",
     "https://github.com/kvenkita/mixqr"
   )
 )

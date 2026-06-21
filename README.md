@@ -72,8 +72,15 @@ mixqr_select(equivalence ~ nox, data = engine, tau = 0.5, m = 1:4,
   warnings, and an explicit flag when the tau-quantile constraint cannot be met.
 - **Familiar interface.** A formula API and the usual `summary()`, `coef()`,
   `confint()`, `vcov()`, `predict()`, `plot()`, `AIC()`/`BIC()` methods.
-- **Extensible.** A documented engine contract (`register_mixqr_engine()`) is the
-  basis for location-varying gating, non-crossing, and penalized extensions.
+- **Expectile & M-quantile families** (`family =`). Smooth, crossing-free
+  component losses (Newey & Powell 1987; Breckling & Chambers 1988) beside the
+  quantile check loss.
+- **Component-specific penalized selection** (`mixqr_pen()`). SCAD / adaptive-LASSO
+  selection in which each latent regime gets its own sparse support.
+- **Non-crossing multi-quantile fits** (`mixqr_nc()`). Joint estimation across a
+  grid of quantiles with one shared classification and order-respecting curves.
+- **Extensible.** A documented engine contract (`register_mixqr_engine()`) hosts
+  all of the above, and the companion `mixqrgate` adds location-varying gating.
 
 ## Key functions
 
@@ -82,6 +89,9 @@ mixqr_select(equivalence ~ nox, data = engine, tau = 0.5, m = 1:4,
 | `mixqr()` | Fit a finite mixture of quantile regressions |
 | `mixqr_control()`, `mixqr_vcontrol()` | EM and variance-estimation settings |
 | `mixqr_select()` | Choose the number of components (AIC / BIC / CV) |
+| `mixqr(family = )` | Quantile, expectile or M-quantile component losses |
+| `mixqr_pen()`, `selectedVars()` | Component-specific penalized variable selection |
+| `mixqr_nc()` | Joint multi-quantile fit: shared classification + non-crossing |
 | `summary()`, `coef()`, `confint()` | Component estimates, SEs and intervals |
 | `predict()` | Component quantiles, classification, posteriors |
 | `plot()` | Data + component lines and error densities |
@@ -95,6 +105,8 @@ mixqr_select(equivalence ~ nox, data = engine, tau = 0.5, m = 1:4,
   and diagnostics, model selection, and reporting.
 - **[Get started](https://kvenkita.github.io/mixqr/articles/mixqr-intro.html)** —
   a short tour.
+- **[Extensions](https://kvenkita.github.io/mixqr/articles/mixqr-extensions.html)**
+  — expectile/M-quantile families, penalized selection, and non-crossing fits.
 - **[Validation & diagnostics](https://kvenkita.github.io/mixqr/articles/mixqr-validation.html)**
   — the simulation evidence behind the estimates and the standard errors.
 - **[Function reference](https://kvenkita.github.io/mixqr/reference/)**.
@@ -104,7 +116,7 @@ mixqr_select(equivalence ~ nox, data = engine, tau = 0.5, m = 1:4,
 If you use `mixqr`, please cite it:
 
 > Venkitasubramanian, K. (2026). *mixqr: Finite Mixtures of Quantile
-> Regressions*. R package version 0.1.0.9000.
+> Regressions*. R package version 0.2.0.
 > <https://github.com/kvenkita/mixqr>
 
 ```r
