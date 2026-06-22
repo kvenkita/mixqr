@@ -1,10 +1,11 @@
 ## Submission summary
 
-This is the first CRAN submission of **mixqr** (version 0.2.0), an implementation
-of finite mixtures of quantile regressions (Wu and Yao 2016) with a fast
-asymmetric-Laplace path, nonparametric kernel-density component densities,
-classification-aware standard errors, and component-count selection. Version
-0.2.0 additionally provides expectile and M-quantile component-loss families
+This is the first CRAN submission of **mixqr** (version 0.2.0), an extensible
+expectation-maximization (EM) framework for finite mixtures of quantile
+regressions (Wu and Yao 2016): a single EM substrate -- a fast asymmetric-Laplace
+path and the nonparametric kernel-density EM -- with an engine/extension contract,
+classification-aware standard errors, and component-count selection. On that
+platform it additionally provides expectile and M-quantile component-loss families
 (Newey and Powell 1987; Breckling and Chambers 1988), component-specific
 penalized variable selection (a quantile analogue of Khalili and Chen 2007, the
 penalized M-step delegated to the suggested package rqPen), and joint
@@ -23,10 +24,10 @@ component curves (Chernozhukov, Fernandez-Val and Galichon 2010).
 0 ERRORs | 0 WARNINGs | NOTEs as below.
 
 * **New submission.** First submission of this package.
-* The CRAN incoming check flags possibly-misspelled words in DESCRIPTION; these
-  are author surnames (Breckling, Khalili, Newey, Presnell, Yao) and standard
-  statistical terms (clusterwise, expectile), all spelled correctly and used
-  intentionally.
+* The CRAN incoming check flags possibly-misspelled words in the Title and
+  Description; these are author surnames (Breckling, Khalili, Newey, Presnell,
+  Yao) and standard statistical terms (clusterwise, expectile), all spelled
+  correctly and used intentionally.
 * The source repository (`github.com/kvenkita/mixqr`) and pkgdown site
   (`kvenkita.github.io/mixqr`) are public and live.
 * `rqPen` is used only inside `mixqr_pen()` behind a `requireNamespace()` guard,
