@@ -20,9 +20,13 @@ knitr::opts_chunk$set(
 set.seed(1)
 ```
 
-**mixqr** finds hidden subgroups in your data and fits a separate quantile
-regression in each. This page is a five-minute tour; the
-[Tutorial](mixqr-tutorial.html) is the full guide.
+**mixqr** is an extensible framework for finite mixtures of quantile (and
+expectile) regressions: at its core it finds hidden subgroups in your data and
+fits a separate quantile regression in each. This page is a five-minute tour of
+that core; the [Tutorial](mixqr-tutorial.html) is the full guide, and the
+[Extensions article](https://kvenkita.github.io/mixqr/articles/mixqr-extensions.html)
+covers the expectile/M-quantile families, penalized selection, and non-crossing
+multi-quantile estimation built on the same platform.
 
 ```{r}
 library(mixqr)

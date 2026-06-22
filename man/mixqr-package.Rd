@@ -3,23 +3,29 @@
 \docType{package}
 \name{mixqr-package}
 \alias{mixqr-package}
-\title{mixqr: Finite Mixtures of Quantile Regressions}
+\title{mixqr: An Extensible Framework for Mixtures of Quantile and Expectile Regressions}
 \description{
-Frequentist estimation of finite mixtures of tau-quantile regressions
-(clusterwise / mixture-of-experts quantile regression) at a fixed quantile
-level. Two engines are provided: a fast parametric asymmetric-Laplace (ALD)
-mixture EM with a genuine likelihood and AIC/BIC, and the kernel-density EM
-of Wu and Yao (2016) with nonparametric component error densities constrained
-to have their tau-th quantile equal to zero.
+An extensible expectation-maximization (EM) framework for finite mixtures of
+quantile regressions (clusterwise / mixture-of-experts quantile regression).
+A single EM substrate with an engine/extension contract carries a family of
+capabilities: the core free-weight mixture of Wu and Yao (2016) -- a fast
+asymmetric-Laplace path and the nonparametric kernel-density EM with components
+constrained to have their tau-quantile equal to zero; expectile and M-quantile
+component-loss families; component-specific penalized variable selection; and
+joint multi-quantile estimation with a shared classification and non-crossing
+curves. The companion package \pkg{mixqrgate} adds location-varying gating.
 }
 \section{Main entry points}{
 
 \itemize{
-\item \code{\link[=mixqr]{mixqr()}} -- fit a mixture of quantile regressions.
+\item \code{\link[=mixqr]{mixqr()}} -- fit a mixture of quantile (or, via \code{family=},
+expectile / M-quantile) regressions.
+\item \code{\link[=mixqr_pen]{mixqr_pen()}} -- component-specific penalized variable selection.
+\item \code{\link[=mixqr_nc]{mixqr_nc()}} -- joint multi-quantile estimation with non-crossing.
 \item \code{\link[=mixqr_select]{mixqr_select()}} -- choose the number of components by AIC/BIC.
 \item \code{\link[=sim_mixqr2]{sim_mixqr2()}}, \code{\link[=sim_mixqr3]{sim_mixqr3()}} -- Wu & Yao simulation designs.
 \item \code{\link[=register_mixqr_engine]{register_mixqr_engine()}} -- register a custom EM engine (the
-extension point for the QMM suite sub-projects 03--06).
+extension contract on which the capabilities are built).
 }
 }
 

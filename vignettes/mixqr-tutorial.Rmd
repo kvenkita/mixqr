@@ -36,6 +36,12 @@ estimates; classify observations into the recovered subgroups; check whether the
 answer can be trusted; describe effects across the whole outcome distribution;
 and report the analysis reproducibly.
 
+This tutorial covers the **core** of the framework. **mixqr** is built on a single
+EM platform with an engine/extension contract, so the same machinery also supports
+expectile and M-quantile component families, component-specific penalized
+selection, and non-crossing multi-quantile estimation (see the *Extensions*
+article), while the companion package **mixqrgate** adds location-varying gating.
+
 ```{r libs}
 library(mixqr)
 library(ggplot2)

@@ -5,16 +5,25 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-## Finite Mixtures of Quantile Regressions
+## An Extensible Framework for Mixtures of Quantile and Expectile Regressions
 
-**mixqr** finds hidden subgroups in your data and fits a separate **quantile
-regression** in each one. When a single regression line hides two (or more)
-distinct relationships (a high-return group and a low-return group, a
-fast-growing segment and a stagnant one), `mixqr` recovers the groups *and* their
-group-specific effects at once, without you having to label the groups
-in advance. Because it models a **quantile** rather than the mean, it is robust
-to skew and outliers and can describe effects in the tails as well as at the
-center.
+**mixqr** is an extensible framework for finite mixtures of quantile (and
+expectile) regressions in R. At its heart it finds hidden subgroups in your data
+and fits a separate **quantile regression** in each one: when a single regression
+line hides two (or more) distinct relationships (a high-return group and a
+low-return group, a fast-growing segment and a stagnant one), `mixqr` recovers
+the groups *and* their group-specific effects at once, without you having to
+label the groups in advance. Because it models a **quantile** rather than the
+mean, it is robust to skew and outliers and can describe effects in the tails as
+well as at the center.
+
+Built on a single expectation–maximization (EM) substrate with a documented
+engine/extension contract, the package grows that core into a family of
+capabilities — **expectile and M-quantile** component families,
+**component-specific penalized selection**, and **joint multi-quantile estimation
+with non-crossing** — and the companion package
+[**mixqrgate**](https://github.com/kvenkita/mixqrgate) adds **location-varying
+gating**.
 
 The package fills a real gap in the R ecosystem. The only previous CRAN package
 for this model (`qrmix`) was archived in 2026 and used a heuristic, not the
@@ -115,8 +124,8 @@ mixqr_select(equivalence ~ nox, data = engine, tau = 0.5, m = 1:4,
 
 If you use `mixqr`, please cite it:
 
-> Venkitasubramanian, K. (2026). *mixqr: Finite Mixtures of Quantile
-> Regressions*. R package version 0.2.0.
+> Venkitasubramanian, K. (2026). *mixqr: Extensible Finite Mixtures of Quantile
+> and Expectile Regressions*. R package version 0.2.0.
 > <https://github.com/kvenkita/mixqr>
 
 ```r
