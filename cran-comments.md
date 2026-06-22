@@ -13,8 +13,10 @@ component curves (Chernozhukov, Fernandez-Val and Galichon 2010).
 
 ## Test environments
 
-* Local: Windows 11, R 4.4.x
-* (Recommended before submission: win-builder devel + release, R-hub, macOS.)
+* Local: Windows 11, R 4.4.3
+* win-builder: R-devel and R-release -- both 0 ERRORs, 0 WARNINGs, 1 NOTE
+  (the new-submission / possibly-misspelled-words NOTE described below).
+* R-hub v2 (GitHub Actions): Linux, macOS, macOS (arm64), Windows.
 
 ## R CMD check results
 
