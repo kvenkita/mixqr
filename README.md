@@ -130,7 +130,8 @@ quantile regression.
 ## Author and license
 
 Created and maintained by **Kailas Venkitasubramanian**, University of North
-Carolina at Charlotte. Released under the [MIT License](LICENSE.md).
+Carolina at Charlotte. Released under the
+[MIT License](https://github.com/kvenkita/mixqr/blob/main/LICENSE).
 
 ## References
 

@@ -8,7 +8,7 @@ Description: Frequentist estimation of finite mixtures of quantile regressions
     (clusterwise / mixture-of-experts quantile regression) at a fixed quantile
     level. Implements the kernel-density EM algorithm of Wu and Yao (2016)
     <doi:10.1016/j.csda.2014.04.014> with nonparametric component error densities
-    constrained to have their tau-th quantile equal to zero (Hall and Presnell
+    constrained to have their tau-quantile equal to zero (Hall and Presnell
     1999 device), together with a fast parametric asymmetric-Laplace mixture EM
     that yields a genuine likelihood and AIC/BIC. Provides sparsity and
     stochastic-EM multiple-imputation standard errors, multi-start estimation,

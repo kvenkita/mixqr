@@ -21,6 +21,10 @@ component curves (Chernozhukov, Fernandez-Val and Galichon 2010).
 0 ERRORs | 0 WARNINGs | NOTEs as below.
 
 * **New submission.** First submission of this package.
+* The CRAN incoming check flags possibly-misspelled words in DESCRIPTION; these
+  are author surnames (Breckling, Khalili, Newey, Presnell, Yao) and standard
+  statistical terms (clusterwise, expectile), all spelled correctly and used
+  intentionally.
 * The source repository (`github.com/kvenkita/mixqr`) and pkgdown site
   (`kvenkita.github.io/mixqr`) are public and live.
 * `rqPen` is used only inside `mixqr_pen()` behind a `requireNamespace()` guard,

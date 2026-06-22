@@ -11,4 +11,6 @@
 ^tests/testthat/_problems$
 ^_rev$
 ^_probe$
+^_.*\.R$
+^_.*\.png$
 ^vignettes/articles$

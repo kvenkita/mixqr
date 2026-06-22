@@ -334,8 +334,8 @@ well-separated regimes (the common, useful case), the estimates are reliable.
 * `variance = "stochEM"` — a stochastic-EM multiple-imputation estimator
   [@wuyao2016, Alg. 3.1] that propagates the classification and mixing
   uncertainty. Use this method for inference. A Monte-Carlo benchmark (see the
-  [Validation article](mixqr-validation.html)) shows its intervals reach roughly
-  nominal 95% coverage for the regression coefficients.
+  [Validation article](https://kvenkita.github.io/mixqr/articles/mixqr-validation.html))
+  shows its intervals reach roughly nominal 95% coverage for the regression coefficients.
 
 ```{r confint}
 confint(fit)

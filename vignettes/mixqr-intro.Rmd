@@ -77,8 +77,8 @@ ggplot(dat, aes(nox, equivalence, colour = regime)) +
   interpreting estimates, classifying observations, reading diagnostics, fitting
   several quantiles, choosing the number of components, and reporting results,
   all with publication-ready graphics.
-* The **[Validation article](mixqr-validation.html)** documents the simulation
-  evidence behind the point estimates and the standard errors.
+* The **[Validation article](https://kvenkita.github.io/mixqr/articles/mixqr-validation.html)**
+  documents the simulation evidence behind the point estimates and the standard errors.
 
 ```{r cite, eval = FALSE}
 citation("mixqr")
